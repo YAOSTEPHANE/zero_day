@@ -1,0 +1,47 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Department {
+  id        Int        @id @default(autoincrement())
+  name      String     @unique
+  color     String     @default("#6366f1")
+  createdAt DateTime   @default(now())
+  employees Employee[]
+}
+
+model Employee {
+  id           Int          @id @default(autoincrement())
+  firstName    String
+  lastName     String
+  email        String       @unique
+  phone        String?
+  position     String
+  departmentId Int
+  department   Department   @relation(fields: [departmentId], references: [id])
+  avatarUrl    String?
+  isActive     Boolean      @default(true)
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+  attendances  Attendance[]
+}
+
+model Attendance {
+  id         Int       @id @default(autoincrement())
+  employeeId Int
+  employee   Employee  @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  date       String
+  checkIn    String?
+  checkOut   String?
+  status     String    @default("present")
+  note       String?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  @@unique([employeeId, date])
+}
